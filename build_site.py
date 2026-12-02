@@ -43,9 +43,22 @@ SITE_URL = os.environ.get("SITE_URL", "https://ttangstudy.com").rstrip("/")
 # 2026-11-14: 같은 사이트를 ttangstudy.com(검색·애드센스 심사 트랙)과
 # land.free336.com(광고 게재·유입 테스트 트랙) 두 곳에 올리는 투트랙 구성이다.
 # 두 도메인이 각자 자기 쪽으로 canonical을 걸면 구글에는 전면 중복으로 보이므로,
-# canonical은 어느 빌드에서든 CANONICAL_URL(기본값 ttangstudy.com)로 고정한다.
-# land 빌드에서도 광고는 그대로 게재된다 — 광고 게재는 색인 여부와 무관하다.
-CANONICAL_URL = os.environ.get("CANONICAL_URL", "https://ttangstudy.com").rstrip("/")
+# canonical은 어느 빌드에서든 CANONICAL_URL로 고정한다.
+#
+# 2026-12-02 투트랙 폐기. 실측: land.free336.com 구글 색인 0쪽
+# (site: 검색 0건, GSC 색인 0 / 미색인 36, 그중 "발견됨-현재 색인 생성되지 않음" 34).
+# ttangstudy.com은 색인 30쪽이나 애드센스 5회 반려로 광고 게재 불가.
+# 즉 위 설계의 실제 결과는 "찾을 수 있는 쪽은 광고를 못 달고, 광고를 단 쪽은
+# 찾을 수가 없다"였다. 위 주석의 "광고 게재는 색인 여부와 무관하다"는 맞는
+# 말이지만, 검색 유입 0인 사이트에 광고를 단 것이 됐다.
+#
+# 따라서 광고 게재가 가능한 land.free336.com(승인된 free336.com 하위)을
+# 유일한 본진으로 삼고 canonical 기본값을 land로 고정한다.
+#   land 빌드  : SITE_URL=land.free336.com  CANONICAL_URL=land.free336.com  LAND_NOTE=1
+#   ttangstudy : SITE_URL=ttangstudy.com    CANONICAL_URL=land.free336.com
+# 기본값을 land로 둔 것은 update-community.yml의 자동 재빌드가 환경변수 없이
+# 돌 때 이 결정을 되돌리지 않게 하기 위함이다.
+CANONICAL_URL = os.environ.get("CANONICAL_URL", "https://land.free336.com").rstrip("/")
 # 날짜 신호 (2026-11-17 신설). LAST_MODIFIED는 빌드일로 자동 갱신된다.
 SITE_PUBLISHED = "2026-08-27"
 LAST_MODIFIED = date.today().isoformat()
